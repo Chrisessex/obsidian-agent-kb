@@ -1,0 +1,9 @@
+# Obsidian 本地界面/缓存状态（不共享）
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
+.sync-vault/
+_OneDriveSyncLogs/
+.DS_Store
+Thumbs.db
+*.tmp

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent-Ready Obsidian 知识库 · 规则与流程手册</title>
+<style>
+:root{
+  --ink:#12262f; --ink-2:#213a45; --muted:#405862; --faint:#4b626b;
+  --paper:#f2eee4; --card:#ffffff; --line:#d3cbbb; --line-strong:#b4a88f;
+  --navy:#0c2634; --navy-2:#12394b; --teal:#0a625b; --teal-2:#0d8f83; --teal-soft:#e1f3ef;
+  --amber:#864104; --amber-soft:#fff1d9; --red:#9e2118; --red-soft:#fdecea;
+  --blue:#164f8f; --blue-soft:#e8f0fa; --purple:#563096; --purple-soft:#f0e9fa;
+  --gold:#ffd47e; --shadow:0 12px 36px rgba(23,42,51,.08); --radius:18px;
+  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.78;-webkit-font-smoothing:antialiased;color-scheme:light}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit}
+::selection{background:#b9e5dc;color:var(--navy)}
+.readbar{position:fixed;top:0;left:0;height:4px;width:0;z-index:100;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .08s linear}
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:284px;background:linear-gradient(180deg,#0e2735 0%,#102d3b 58%,#0d2531 100%);color:#dce9ec;padding:28px 20px 22px;overflow-y:auto;z-index:80;scrollbar-width:thin;scrollbar-color:#2d5364 transparent}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:#2d5364;border-radius:6px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:18px}
+.brand-seal{width:44px;height:44px;flex:none;border-radius:12px;background:var(--gold);color:#16313c;display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:-1px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand strong{display:block;font-size:15px;letter-spacing:.04em;color:#fff}
+.brand small{display:block;font-size:11.5px;color:#c3d7de;letter-spacing:.13em;margin-top:2px}
+.nav-group{font-size:11.5px;letter-spacing:.14em;color:#b1ccd6;padding:16px 12px 6px;text-transform:uppercase;font-weight:600}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;color:#dce9ed;font-size:14px;line-height:1.45;margin:1px 0;border-left:3px solid transparent;transition:all .16s}
+.sidebar nav a:hover{background:rgba(255,255,255,.07);color:#fff;text-decoration:none}
+.sidebar nav a.active{background:rgba(239,195,107,.13);color:#ffe2a3;border-left-color:var(--gold)}
+.sidebar nav a .n{font-family:var(--mono);font-size:12px;width:22px;color:#b1ccd6;flex:none}
+.sidebar nav a.active .n{color:#ffe2a3}
+.side-foot{margin-top:22px;padding:16px 12px 0;border-top:1px solid rgba(255,255,255,.16);font-size:12.5px;color:#c5d9df;line-height:1.8}
+.side-foot b{color:#f1f8fa;font-weight:700}
+/* ---------- layout ---------- */
+.main{margin-left:284px;min-width:0}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 42px 80px;min-width:0}
+.grid2>*,.grid3>*,.grid4>*,.step-card>*,.step-body>*,.op-body>*,.role-strip>*,.triage>*,.phrases>*,.meta-grid>*,.tree-layout>*{min-width:0}
+.code-wrap{max-width:100%;min-width:0}
+.code-wrap pre{max-width:100%}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:54px 52px 46px;color:#fff;background:radial-gradient(circle at 84% 18%,rgba(46,211,190,.28),transparent 34%),radial-gradient(circle at 8% 110%,rgba(239,195,107,.24),transparent 38%),linear-gradient(135deg,#0d2836 0%,#123c4c 55%,#0f625e 100%);box-shadow:0 24px 60px rgba(14,42,54,.24)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 45%,#000);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-grid{display:grid;grid-template-columns:1.32fr .88fr;gap:42px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.14em;color:#a9e4dd;border:1px solid rgba(169,228,221,.35);padding:5px 13px;border-radius:999px;background:rgba(7,31,42,.25)}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(239,195,107,.18)}
+.hero h1{font-size:clamp(34px,4.3vw,58px);line-height:1.18;margin:22px 0 16px;font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lead{font-size:17px;color:#e4f1f3;max-width:620px;line-height:1.85;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hero-meta span{font-size:12.5px;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);color:#e1eff1}
+.hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{transform:translateY(-1px);text-decoration:none}
+.btn-gold{background:var(--gold);color:#172a33;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.23)}
+.memory-stack{display:flex;flex-direction:column;gap:10px;transform:rotate(1.2deg)}
+.mem{border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.17);background:rgba(6,28,38,.36);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.mem .no{font-family:var(--mono);font-size:11px;color:#8fdad1;width:28px;flex:none}
+.mem b{font-size:14px;display:block;line-height:1.4;color:#fff}
+.mem small{font-size:12.5px;color:#c9dde3;display:block;line-height:1.6}
+.mem:nth-child(2){margin-left:16px}.mem:nth-child(3){margin-left:32px}.mem:nth-child(4){margin-left:48px}.mem:nth-child(5){margin-left:64px}
+.mem.m1{border-left:3px solid #e9b95c}.mem.m2{border-left:3px solid #4fd1c5}.mem.m3{border-left:3px solid #79b8ff}.mem.m4{border-left:3px solid #f3a7d4}.mem.m5{border-left:3px solid #c7a6ff}
+/* ---------- sections ---------- */
+.section{scroll-margin-top:24px;margin-top:78px}
+.sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px}
+.sec-num{flex:none;min-width:46px;height:46px;border-radius:14px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;box-shadow:0 6px 14px rgba(15,43,58,.18);margin-top:7px}
+.sec-head h2{font-size:clamp(25px,2.7vw,36px);line-height:1.35;margin:0;letter-spacing:-.015em;color:var(--navy)}
+.sec-head .sub{margin:5px 0 0;color:var(--muted);font-size:15.5px}
+h3{font-size:21px;color:var(--navy);margin:38px 0 12px;letter-spacing:-.005em;line-height:1.5}
+h3 .h-tag{font-family:var(--mono);font-size:11px;color:var(--teal);background:var(--teal-soft);padding:2px 8px;border-radius:6px;margin-right:8px;vertical-align:2px;font-weight:600}
+h4{font-size:16.5px;margin:0 0 8px;color:var(--navy)}
+p{margin:9px 0}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;box-shadow:0 4px 18px rgba(23,42,51,.035)}
+.card h4{margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mt12{margin-top:12px}.mt18{margin-top:18px}.mt24{margin-top:24px}
+.callout{border-radius:14px;padding:16px 20px;margin:16px 0;border-left:4px solid;background:#fffdf8;font-size:15px;line-height:1.8}
+.callout b.title{display:block;font-size:14px;margin-bottom:3px;letter-spacing:.02em}
+.callout.info{border-color:var(--blue);background:#f0f6fc}.callout.info .title{color:var(--blue)}
+.callout.ok{border-color:var(--teal-2);background:#ebf7f3}.callout.ok .title{color:var(--teal)}
+.callout.warn{border-color:#d98a24;background:#fff7e8}.callout.warn .title{color:var(--amber)}
+.callout.danger{border-color:#d0584c;background:#fdf1ef}.callout.danger .title{color:var(--red)}
+.callout.purple{border-color:#8c65c8;background:#f7f2fd}.callout.purple .title{color:var(--purple)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.65;white-space:nowrap;vertical-align:1px}
+.tag.lock{background:var(--red-soft);color:var(--red)}
+.tag.ask{background:var(--amber-soft);color:var(--amber)}
+.tag.edit{background:var(--teal-soft);color:var(--teal)}
+.tag.auto{background:var(--blue-soft);color:var(--blue)}
+.tag.gray{background:#edf0f1;color:#53646d}
+.tag.purple{background:var(--purple-soft);color:var(--purple)}
+/* overview */
+.remember{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
+.rem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 15px 16px;position:relative;overflow:hidden}
+.rem::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,var(--teal))}
+.rem .n{font-family:Georgia,serif;font-size:28px;font-weight:700;color:var(--c,var(--teal));line-height:1.1;opacity:.9}
+.rem b{display:block;font-size:15px;margin:7px 0 5px;color:var(--navy);line-height:1.5}
+.rem p{margin:0;font-size:13.4px;color:var(--muted);line-height:1.75}
+/* pipeline */
+.pipeline-shell{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px 22px;box-shadow:var(--shadow);overflow:hidden}
+.pipeline-scroll{overflow-x:auto;padding-bottom:6px}
+.pipeline{display:flex;align-items:stretch;min-width:980px}
+.pipe-arrow{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:#9ba8a4;font-size:21px;font-weight:300}
+.pn{flex:1;border-radius:16px;padding:16px 14px 14px;border:1px solid var(--line);background:#fff;position:relative;min-width:0}
+.pn .step{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pn .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pn h4{font-size:15.5px;margin:0 0 6px;color:var(--navy);text-wrap:balance}
+.pn p{font-size:13.2px;color:var(--muted);line-height:1.72;margin:0 0 10px;min-height:46px}
+.pn .mini{font-size:12.2px;font-weight:700;color:var(--c);background:#eef4f2;border-radius:7px;padding:3px 8px;display:inline-block}
+.pn.raw .mini{background:#fff0db}.pn.wiki .mini{background:#e1f3ef}.pn.proj .mini{background:#e6eef9}.pn.out .mini{background:#f0e9fa}.pn.arch .mini{background:#e8eef0}
+.pn.external{background:transparent;border-style:dashed}
+.pn.raw{--c:#864104;border-top:3px solid var(--c)}.pn.wiki{--c:#0a625b;border-top:3px solid var(--c)}.pn.proj{--c:#164f8f;border-top:3px solid var(--c)}.pn.out{--c:#563096;border-top:3px solid var(--c)}.pn.arch{--c:#405862;border-top:3px solid var(--c);background:#f4f5f4}
+.pn.external .dot{background:#94a3a8}
+.rails{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-strong);font-size:12.5px;color:var(--muted)}
+.rails .rail{display:inline-flex;align-items:center;gap:6px;background:#f5f2ea;border:1px solid var(--line);border-radius:9px;padding:4px 11px;color:var(--ink-2);font-weight:600}
+.rail svg{width:14px;height:14px}
+.pipeline-note{font-size:13px;color:var(--muted);margin-top:10px}
+/* role matrix */
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.role-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px;display:flex;gap:13px}
+.role-icon{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:14px;font-weight:800;font-family:var(--mono)}
+.role-card h4{font-size:15.5px;margin-bottom:4px}
+.role-card p{font-size:14px;color:var(--muted);margin:0;line-height:1.75}
+.ic-amber{background:var(--amber-soft);color:var(--amber)}.ic-teal{background:var(--teal-soft);color:var(--teal)}.ic-blue{background:var(--blue-soft);color:var(--blue)}.ic-purple{background:var(--purple-soft);color:var(--purple)}.ic-red{background:var(--red-soft);color:var(--red)}.ic-gray{background:#eef1f2;color:#55666e}
+/* tree */
+.tree-layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;align-items:start}
+.tree{font-family:var(--mono);font-size:13px;line-height:1.95;background:#0f2a38;color:#d5e4e8;padding:24px 26px;border-radius:18px;overflow-x:auto;box-shadow:var(--shadow);white-space:pre;margin:0}
+.tree .root{color:#ffe2a3;font-weight:700}.tree .d{color:#8fe5dc}.tree .f{color:#f2f8fa}.tree .c{color:#bdd3da}.tree .hi{color:#ffda9e}.tree .lock{color:#ffc0b7}.tree .bad,.tree .ke{color:#ffe08a}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.rights td:first-child{white-space:normal}
+.rights .badge-cell{white-space:nowrap}
+/* content cards */
+.layer-card{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:22px 24px;position:relative}
+.layer-card .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.layer-card .letter{font-family:Georgia,serif;font-size:32px;font-weight:700;line-height:1;color:var(--c,var(--teal))}
+.layer-card h4{font-size:18px;margin:0 0 3px}
+.layer-card .role-line{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:10px}
+.layer-card p{font-size:14px;margin:7px 0;color:var(--ink-2)}
+.layer-card ul{margin:8px 0 0;padding-left:19px;font-size:13.5px;color:var(--muted)}
+.layer-card li{margin:4px 0}
+.layer-card.teal{--c:var(--teal)}.layer-card.amber{--c:var(--amber)}.layer-card.blue{--c:var(--blue)}.layer-card.purple{--c:var(--purple)}.layer-card.red{--c:var(--red)}.layer-card.gray{--c:#405862}
+/* template */
+.skeleton{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:14px;line-height:1.85}
+.skeleton .sk-h{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.skeleton .sk-sum{border-left:3px solid var(--teal);padding:8px 14px;background:var(--teal-soft);border-radius:0 9px 9px 0;margin:8px 0 12px;color:#184e49}
+.skeleton .ph{color:#693d05;background:#ffedc9;border-radius:4px;padding:0 4px;font-weight:600}
+.skeleton .lnk{color:var(--teal);font-weight:600}
+.rule-list{list-style:none;padding:0;margin:12px 0}
+.rule-list li{padding:9px 0 9px 29px;position:relative;border-bottom:1px dashed var(--line);font-size:14.5px}
+.rule-list li:last-child{border-bottom:0}
+.rule-list li::before{content:"";position:absolute;left:3px;top:17px;width:9px;height:9px;border-radius:3px;background:var(--teal);transform:rotate(45deg)}
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;margin-top:10px}
+.checklist div{font-size:14px;padding-left:24px;position:relative;color:var(--ink-2)}
+.checklist div::before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:4px}
+.link-types{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.ltype{border-radius:15px;border:1px solid var(--line);background:#fff;padding:17px 15px}
+.ltype .dir{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--c);background:#eef4f2;display:inline-block;border-radius:6px;padding:2px 7px;margin-bottom:8px}
+.ltype.c1 .dir{background:#fff0db}.ltype.c2 .dir{background:#e1f3ef}.ltype.c3 .dir{background:#e6eef9}.ltype.c4 .dir{background:#f0e9fa}
+.ltype b{display:block;color:var(--navy);margin-bottom:4px;font-size:14.5px}
+.ltype p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.7}
+.ltype.c1{--c:#864104}.ltype.c2{--c:#0a625b}.ltype.c3{--c:#164f8f}.ltype.c4{--c:#563096}
+/* decision */
+.gates{display:flex;align-items:stretch;gap:8px;margin:14px 0 20px}
+.gate{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px;position:relative}
+.gate .g-no{font-family:var(--mono);font-size:10.5px;color:var(--teal);letter-spacing:.08em;margin-bottom:4px}
+.gate b{display:block;font-size:14px;color:var(--navy);line-height:1.5}
+.gate small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.65}
+.gate:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);z-index:2;width:24px;height:24px;border-radius:50%;background:var(--paper);color:var(--teal);display:grid;place-items:center;font-size:13px;font-weight:700;border:1px solid var(--line)}
+.triage{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.route{display:grid;grid-template-columns:112px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.route .from{display:grid;place-items:center;text-align:center;padding:10px;background:#f5f2ea;color:var(--ink-2);font-size:13px;font-weight:700;border-right:1px dashed var(--line)}
+.route .to{padding:12px 15px}
+.route .to b{display:block;color:var(--navy);font-size:14.5px}
+.route .to span{font-size:12.5px;color:var(--muted);line-height:1.65;display:block}
+.route .to .tag{margin-bottom:3px}
+.status-flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 16px;font-size:13px;font-weight:600}
+.status-flow span{padding:5px 11px;background:#fff;border:1px solid var(--line);border-radius:9px;color:var(--ink-2)}
+.status-flow i{font-style:normal;color:var(--faint)}
+/* intake */
+.copy-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.copy-step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 13px;position:relative}
+.copy-step .cs{font-family:var(--mono);font-weight:800;font-size:11px;color:var(--amber);background:var(--amber-soft);display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;margin-bottom:7px}
+.copy-step b{display:block;font-size:14px;color:var(--navy);line-height:1.5}
+.copy-step small{display:block;color:var(--muted);font-size:12px;line-height:1.65;margin-top:3px}
+.copy-step:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);z-index:2;color:var(--amber);font-weight:700;font-size:14px;background:var(--paper);width:20px;text-align:center;border-radius:50%}
+.format-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.fmt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.fmt .num{font-family:var(--mono);font-size:11px;color:var(--teal);background:var(--teal-soft);padding:2px 7px;border-radius:5px}
+.fmt b{display:block;margin:8px 0 5px;color:var(--navy);font-size:14.5px}
+.fmt p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.72}
+.fmt code,.inline-code{font-family:var(--mono);font-size:.88em;background:#edf3f1;color:#0c5f58;padding:1px 6px;border-radius:5px;word-break:break-word}
+:not(pre) > code{font-family:var(--mono);font-size:.87em;background:#eaf2ef;color:#0c5f58;padding:1px 5px;border-radius:4px;word-break:break-word}
+/* workflow */
+.gate-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 26px}
+.gate-b{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.gate-b .gi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--teal));color:#fff;font-family:var(--mono);font-size:13px;font-weight:700}
+.gate-b b{display:block;color:var(--navy);font-size:14px}
+.gate-b small{display:block;color:var(--muted);font-size:12px;line-height:1.55}
+.steps{position:relative;display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.steps::before{content:"";position:absolute;left:27px;top:30px;bottom:30px;width:2px;background:repeating-linear-gradient(to bottom,var(--line-strong) 0 5px,transparent 5px 10px)}
+.step-card{position:relative;display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:start}
+.step-dot{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:15px;border:5px solid var(--paper);box-shadow:0 0 0 1px var(--line-strong);margin-top:4px}
+.step-card.gate .step-dot{background:var(--amber);color:#fff}.step-card.ok .step-dot{background:var(--teal);color:#fff}.step-card.out .step-dot{background:var(--purple);color:#fff}
+.step-body{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px;box-shadow:0 4px 14px rgba(23,42,51,.035)}
+.step-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+.step-top h4{margin:0;font-size:18px}
+.step-body p{font-size:14.5px;margin:6px 0;color:var(--ink-2)}
+.step-body ul{margin:7px 0 2px;padding-left:19px;font-size:14px;color:var(--ink-2)}
+.step-body li{margin:4px 0}
+.phrases{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:16px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0 4px}
+.five .fi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 10px;text-align:center}
+.five .fi b{display:block;font-family:var(--mono);color:var(--amber);font-size:11px;margin-bottom:3px}
+.five .fi span{font-size:12.5px;font-weight:600;color:var(--navy);line-height:1.5;display:block}
+.order-list{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.ord{background:#fff;border:1px solid var(--line);border-top:3px solid var(--c,var(--teal));border-radius:11px;padding:11px 9px;position:relative}
+.ord .on{font-family:var(--mono);font-size:10px;color:var(--c);font-weight:700}
+.ord b{display:block;font-size:12.5px;color:var(--navy);line-height:1.5;margin-top:3px}
+.ord small{display:block;font-size:11px;color:var(--muted);line-height:1.6;margin-top:2px}
+.ord:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);z-index:2;color:var(--faint);font-weight:700}
+/* code */
+.code-wrap{position:relative;margin:12px 0}
+.code-wrap pre{margin:0;background:#0e2532;color:#dcebee;border-radius:14px;padding:17px 68px 17px 19px;overflow-x:auto;font-family:var(--mono);font-size:11.8px;line-height:1.8;border:1px solid #173b4d;scrollbar-width:thin;scrollbar-color:#456879 transparent}
+.code-wrap code{font-family:inherit;font-size:inherit;white-space:pre}
+.copy-btn{position:absolute;right:10px;top:10px;border:1px solid #5b8798;background:#1a4658;color:#edf7f9;border-radius:8px;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer}
+.copy-btn:hover{background:#276079;color:#fff}
+.copy-btn.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tok{color:#7ee2d3}.cmt{color:#8ea8b1}.str{color:#ffd58f}
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 4px 14px rgba(23,42,51,.03);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13.8px;line-height:1.72}
+thead th{background:#eaf2ef;color:#174a48;text-align:left;font-weight:700;padding:12px 15px;border-bottom:1px solid var(--line-strong);white-space:nowrap;font-size:13px;letter-spacing:.02em}
+tbody td{padding:11px 15px;border-bottom:1px solid #ebe5d8;vertical-align:top;color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fcfaf5}
+td strong{color:var(--navy)}
+td code{font-family:var(--mono);font-size:.86em;background:#edf3f1;color:#0c5f58;padding:1px 5px;border-radius:4px}
+.table-compact{touch-action:pan-x}
+/* lifecycle */
+.lifecycle{display:flex;align-items:stretch;gap:0;margin-top:14px}
+.lc{flex:1;border-radius:16px;border:1px solid var(--line);background:#fff;padding:18px 19px;position:relative}
+.lc .phase{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--c);font-weight:700}
+.lc h4{font-size:18px;color:var(--navy);margin:5px 0 7px}
+.lc p{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.7}
+.lc.wiki{--c:var(--teal)}.lc.out{--c:var(--purple)}.lc.arch{--c:#405862;background:#f4f5f4}
+.lc:not(:last-child){margin-right:30px}
+.lc:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#8f9d9f;font-size:20px}
+.lc-arrow-label{position:absolute;right:-29px;top:28%;font-size:9.5px;color:var(--faint);white-space:nowrap;display:none}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dos .card ul{padding-left:19px;font-size:14px;margin:6px 0}
+.dos .card li{margin:5px 0}
+.card.no{border-top:3px solid #d0584c}.card.yes{border-top:3px solid var(--teal-2)}
+/* tools */
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:14px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;position:relative}
+.tool .cmd{font-family:var(--mono);font-weight:700;color:var(--teal);font-size:13px}
+.tool .use{font-size:11px;letter-spacing:.06em;color:var(--faint);display:block;margin-bottom:2px}
+.tool b{display:block;color:var(--navy);font-size:15px;margin:1px 0}
+.tool p{font-size:12.7px;color:var(--muted);line-height:1.7;margin:3px 0 0}
+.tool .mode{position:absolute;right:12px;top:12px}
+.meta-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:18px;margin-top:14px}
+.attr-list{display:flex;flex-direction:column;gap:10px}
+.attr{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;display:grid;grid-template-columns:104px 1fr;gap:8px}
+.attr code{font-family:var(--mono);color:var(--teal);font-weight:700;font-size:12.5px;padding-top:2px}
+.attr p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.attr-values{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+/* brief vs facts */
+.tool-pick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.pick{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(16,39,50,.04);border-top:5px solid var(--c,var(--teal))}
+.pick.brief{--c:#0a625b;--soft:#e2f4ef;--ln:#9dd3c7}
+.pick.facts{--c:#154d8c;--soft:#e8f1fb;--ln:#a9c5e8}
+.pick-head{padding:18px 22px 15px;background:#fbfaf6;border-bottom:1px solid var(--line-l)}
+.pick-head .pk{font-size:12px;font-weight:800;color:var(--c);letter-spacing:.07em;margin-bottom:3px}
+.pick-head h4{margin:0;font-size:21px;color:var(--navy);line-height:1.45}
+.pick-head .metaphor{display:inline-block;margin-top:7px;font-size:13px;font-weight:700;color:#1b3641;background:var(--soft);border:1px solid var(--ln);border-radius:8px;padding:3px 10px}
+.pick-body{padding:15px 22px 19px}
+.pick-body p{margin:5px 0;font-size:14px;line-height:1.8;color:var(--ink-2)}
+.pick-body .lead-line{font-size:15px;color:var(--navy);font-weight:700;margin:0 0 9px}
+.io-title{font-size:12.5px;font-weight:800;color:var(--c);letter-spacing:.05em;margin:12px 0 5px}
+.io-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.io-list li{position:relative;padding-left:23px;font-size:13.6px;line-height:1.75;color:var(--ink-2)}
+.io-list li .num{position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:5px;background:var(--soft);color:var(--c);display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;font-weight:800}
+.io-list li strong{color:var(--navy)}
+.facts .io-list li{padding-left:26px}
+.facts .io-list li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:2px;background:#1c5fa6}
+.pick-foot{margin-top:13px;background:#f5f8f6;border:1px solid var(--line-l);border-radius:11px;padding:10px 13px;font-size:13.2px;line-height:1.75;color:var(--ink-2)}
+.pick-foot b{color:var(--navy)}
+.tool-compare td:first-child{font-weight:700;color:var(--navy);white-space:normal}
+.tool-compare td:last-child{min-width:230px}
+.tool-rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.tool-rule .tr{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.6}
+.tool-rule .tr.good{border-color:#a4d5c8;background:#e8f6f2;color:#084e47}
+.tool-rule .tr.blue{border-color:#a9c5e8;background:#e8f1fb;color:#15467f}
+.tool-rule .arr{color:var(--sub);font-weight:800}
+.tool-rule .no{color:#8a2119;background:#fcecea;border-color:#e1aaa3}
+.tool-cmd-note{font-size:12.8px;color:var(--sub);margin:7px 0 0}
+/* changes */
+.change-old{color:#674344;text-decoration:line-through;text-decoration-color:#a6686a;text-decoration-thickness:1px;background:#f9eaea;padding:2px 5px;border-radius:4px}
+.change-new{color:#074f4a;font-weight:700;background:#e3f4ef;padding:2px 5px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* faq */
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:9px 0;overflow:hidden}
+details.faq summary{cursor:pointer;list-style:none;padding:15px 48px 15px 19px;font-weight:600;color:var(--navy);position:relative;font-size:14.5px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:23px;height:23px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:700;font-size:16px}
+details.faq[open] summary::after{content:"−"}
+details.faq[open] summary{border-bottom:1px dashed var(--line)}
+.faq-body{padding:8px 19px 15px;font-size:14px;color:var(--ink-2);line-height:1.78}
+.faq-body p{margin:5px 0}
+/* cheat sheet */
+.cheat{background:linear-gradient(135deg,#102f3e,#0e3e49);color:#e0eef0;border-radius:22px;padding:32px 34px;box-shadow:var(--shadow)}
+.cheat h3{color:#fff;margin:0 0 6px;font-size:23px}
+.cheat .lead{color:#d0e3e8;font-size:15px;margin:0 0 20px}
+.cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.cheat-item{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 15px}
+.cheat-item .when{font-size:12px;color:#d4e8ed;letter-spacing:.03em;margin-bottom:3px}
+.cheat-item code{font-family:var(--mono);font-size:13.5px;color:#ffffff;font-weight:600;cursor:pointer;line-height:1.8;background:transparent;padding:0;border-radius:0}
+.cheat-note{font-size:13px;color:#c9dce2;margin-top:15px}
+.redline{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}
+.redline .r{background:rgba(255,255,255,.055);border-radius:11px;padding:12px 14px;border-left:3px solid var(--gold)}
+.redline .r b{display:block;color:#fff;font-size:13.5px}
+.redline .r span{display:block;color:#aac9d1;font-size:11.5px;line-height:1.65;margin-top:2px}
+/* misc */
+.back-top{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;border:0;box-shadow:0 8px 22px rgba(15,43,58,.28);cursor:pointer;z-index:70;font-size:18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto}.back-top:hover{transform:translateY(-2px)}
+.menu-btn{display:none;position:fixed;left:14px;top:14px;z-index:90;width:44px;height:44px;border-radius:12px;background:var(--navy);border:1px solid rgba(255,255,255,.15);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(8,22,30,.5);z-index:75}
+.footer{margin-top:78px;border-top:1px solid var(--line-strong);padding-top:22px;display:flex;flex-direction:column;gap:10px;color:var(--muted);font-size:12.8px}
+.footer>div{text-align:left!important;max-width:none!important}
+.footer b{color:var(--ink)}
+.footer b{color:var(--ink-2)}
+.kbd{display:inline-block;font-family:var(--mono);font-size:.85em;padding:1px 6px;border-radius:5px;background:#fff;border:1px solid var(--line-strong);box-shadow:0 1px 0 var(--line-strong);color:#344b56}
+.divider{height:1px;background:linear-gradient(90deg,var(--line-strong),transparent);margin:30px 0 6px}
+.center{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+/* ---------- v2 detailed operation cards ---------- */
+.version-chip{display:inline-flex;align-items:center;gap:6px;background:#fff1d9;color:#733d05;border:1px solid #e8c27e;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}
+.sec-intro{font-size:15.5px;color:var(--muted);max-width:940px;margin:8px 0 0}
+.deep-divider{margin:42px 0 8px;border-top:2px solid var(--line-strong);position:relative;height:1px}
+.deep-divider::after{content:"逐 步 操 作";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--paper);padding:0 16px;color:var(--teal);font-weight:800;letter-spacing:.12em;font-size:12px}
+.role-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 22px}
+.role-strip .rs{border-radius:15px;padding:17px 19px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c)}
+.role-strip .rs .who{font-size:12px;font-weight:800;color:var(--c);letter-spacing:.08em;margin-bottom:3px}
+.role-strip .rs b{display:block;font-size:16px;color:var(--navy);margin-bottom:4px}
+.role-strip .rs p{font-size:13.5px;color:var(--muted);line-height:1.72;margin:0}
+.role-strip .rs.you{--c:var(--purple)}.role-strip .rs.ai{--c:var(--teal)}.role-strip .rs.tool{--c:var(--blue)}
+.op-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;margin:18px 0 24px;box-shadow:0 5px 18px rgba(23,42,51,.045)}
+.op-head{display:flex;align-items:flex-start;gap:15px;padding:20px 24px 16px;border-bottom:1px solid var(--line);background:#fbfaf5}
+.op-num{flex:none;width:46px;height:46px;border-radius:13px;background:var(--navy);color:var(--gold);font-family:var(--mono);font-weight:800;display:grid;place-items:center;font-size:15px;margin-top:2px}
+.op-card.gate .op-num{background:var(--amber);color:#fff}
+.op-card.ok .op-num{background:var(--teal);color:#fff}
+.op-card.out .op-num{background:var(--purple);color:#fff}
+.op-head h4{font-size:20px;margin:0 0 3px;color:var(--navy);line-height:1.45}
+.op-head .op-sub{font-size:13.5px;color:var(--muted);margin:0}
+.op-body{padding:18px 24px 22px}
+.op-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:15px}
+.op-meta > div{background:#f1f6f3;border:1px solid #d4e2dc;border-radius:10px;padding:9px 11px}
+.op-meta .k{display:block;font-size:11.5px;color:#0a5e56;font-weight:800;letter-spacing:.05em;margin-bottom:2px}
+.op-meta .v{display:block;font-size:13px;line-height:1.62;color:#203b45;font-weight:600}
+.substeps{list-style:none;counter-reset:sub;padding:0;margin:8px 0 4px}
+.substeps > li{counter-increment:sub;position:relative;padding:0 0 12px 37px;margin:0;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+.substeps > li:last-child{padding-bottom:0}
+.substeps > li::before{content:counter(sub);position:absolute;left:0;top:3px;width:24px;height:24px;border-radius:7px;background:#e3f1ed;color:#08544e;font-size:12px;font-weight:800;display:grid;place-items:center;font-family:var(--mono)}
+.substeps strong{color:var(--navy)}
+.substeps .why{color:var(--muted)}
+.example-box{background:#edf7f4;border:1px solid #acd6cb;border-left:4px solid var(--teal);border-radius:0 12px 12px 0;padding:13px 16px;margin:13px 0 4px;font-size:14px;line-height:1.78;color:#153d3c}
+.example-box .lab{display:block;font-size:12px;color:#0a5e56;font-weight:800;letter-spacing:.05em;margin-bottom:3px}
+.example-box p{margin:3px 0}
+.example-box code{background:#d9eee8;color:#074f4a}
+.template-box{background:#fffaf0;border:1px dashed #c79848;border-radius:12px;padding:13px 16px;margin:13px 0 4px;font-size:13.7px;line-height:1.78;color:#423315}
+.template-box .lab{display:block;font-size:12px;color:#7a4306;font-weight:800;letter-spacing:.05em;margin-bottom:3px}
+.template-box ul{margin:4px 0 0;padding-left:19px}
+.template-box li{margin:2px 0}
+.warn-inline{color:#8a3805;font-weight:700}
+.pass-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.pass-strip span{font-size:12.8px;font-weight:700;color:#084f49;background:#e1f3ef;border:1px solid #a9d7cc;border-radius:8px;padding:4px 10px}
+.mini-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:28px 0 8px}
+.mini-head .badge{font-family:var(--mono);font-size:11px;color:#fff;background:var(--teal);border-radius:6px;padding:2px 8px;font-weight:700}
+.mini-head h3{margin:0;font-size:20px}
+.mini-head .hint{font-size:13px;color:var(--muted)}
+.detail-table td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.fail-table td:first-child{color:#7a1b14;font-weight:700;white-space:nowrap}
+.step-figure{display:flex;align-items:stretch;gap:0;margin:13px 0 6px;overflow-x:auto;padding-bottom:4px}
+.sf{flex:1;min-width:112px;background:#f8faf7;border:1px solid var(--line);border-radius:11px;padding:10px 10px;text-align:center}
+.sf b{display:block;color:var(--navy);font-size:13.4px}
+.sf small{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:2px}
+.sf:not(:last-child){margin-right:24px;position:relative}
+.sf:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}
+/* responsive */
+@media(max-width:1180px){
+  .wrap{padding:24px 30px 70px}
+  .grid4,.format-grid{grid-template-columns:repeat(2,1fr)}
+  .remember{grid-template-columns:repeat(3,1fr)}
+  .order-list{grid-template-columns:repeat(4,1fr)}
+  .ord:nth-child(n)::after{display:none}
+  .cheat-grid{gap:10px}
+}
+@media(max-width:980px){
+  .sidebar{transform:translateX(-104%);transition:transform .22s ease;width:280px}
+  .sidebar.open{transform:none}
+  .overlay.show{display:block}
+  .menu-btn{display:block}
+  .main{margin-left:0}
+  .wrap{padding:74px 24px 70px}
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .memory-stack{max-width:520px}
+  .tree-layout{grid-template-columns:1fr}
+  .link-types{grid-template-columns:repeat(2,1fr)}
+  .phrases{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .wrap{padding:68px 15px 60px}
+  .hero{padding:34px 24px 30px;border-radius:21px}
+  .hero .lead{font-size:15px}
+  .memory-stack{transform:none}.mem:nth-child(n){margin-left:0}
+  .remember{grid-template-columns:1fr 1fr}
+  .grid2,.grid3,.grid4,.matrix,.triage,.dos,.meta-grid,.format-grid,.copy-flow,.tool-pick{grid-template-columns:1fr}
+  .copy-step:not(:last-child)::after{display:none}
+  .gates{flex-direction:column}.gate:not(:last-child)::after{display:none}
+  .gate-banner{grid-template-columns:1fr}
+  .five{grid-template-columns:repeat(2,1fr)}
+  .order-list{grid-template-columns:repeat(2,1fr)}
+  .lifecycle{flex-direction:column;gap:14px}.lc:not(:last-child){margin-right:0}.lc:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-19px;transform:translateX(-50%)}
+  .cheat{padding:24px 19px}.cheat-grid{grid-template-columns:1fr}
+  .redline{grid-template-columns:1fr 1fr}
+  .tool-grid{grid-template-columns:1fr 1fr}
+  .checklist{grid-template-columns:1fr}
+  .sec-head{gap:11px}.sec-num{min-width:38px;height:38px;font-size:12px;border-radius:11px}
+  .step-card{grid-template-columns:42px 1fr;gap:11px}.steps::before{left:20px}.step-dot{width:42px;height:42px;font-size:12px;border-width:4px}
+  .step-body{padding:17px 17px}
+  .attr{grid-template-columns:1fr;gap:3px}
+  .route{grid-template-columns:92px 1fr}
+  .link-types{grid-template-columns:1fr}
+}
+@media(max-width:420px){.remember{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}.redline{grid-template-columns:1fr}}
+@media(max-width:980px){
+  .op-meta{grid-template-columns:repeat(2,1fr)}
+  .role-strip{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .op-head{padding:17px 16px 14px;gap:11px}
+  .op-body{padding:15px 16px 18px}
+  .op-head h4{font-size:17.5px}
+  .op-num{width:39px;height:39px;border-radius:11px;font-size:13px}
+  .op-meta{grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){.op-meta{grid-template-columns:1fr}}
+@media print{
+  @page{margin:14mm 12mm;size:A4}
+  html{scroll-behavior:auto}
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.menu-btn,.overlay,.readbar,.back-top,.copy-btn,.hero-actions,.no-print{display:none!important}
+  .main{margin:0}.wrap{max-width:none;padding:0}
+  .hero{border-radius:14px;padding:26px 28px;box-shadow:none}
+  .hero h1{font-size:30pt}.hero .lead{font-size:11pt}
+  .section{margin-top:28px;break-inside:auto}
+  .sec-head h2{font-size:20pt}
+  .card,.layer-card,.step-body,.callout,.pipeline-shell,.table-wrap,.faq,.tool,.lc,.gate,.route{break-inside:avoid;box-shadow:none}
+  h3,h4{break-after:avoid}
+  .sidebar,.no-print{display:none}
+  .code-wrap pre{white-space:pre-wrap;word-break:break-word;background:#0f2b3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cheat{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+
+
+/* generic handbook additions */
+.flowline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flowline span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.6}
+.flowline span.good{background:#e6f6f1;border-color:#9ad1c3;color:#064f47}
+.flowline span.blue{background:#e8f1fb;border-color:#9dc1ea;color:#154a82}
+.flowline i{font-style:normal;color:var(--muted);font-weight:800}
+</style>
+</head>
+<body>
+<div class="readbar" id="readbar"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-seal">知</div><div><strong>Agent-Ready KB</strong><small>RULES &amp; WORKFLOW</small></div></div>
+  <nav aria-label="手册目录">
+    <div class="nav-group">开始使用</div>
+    <a href="#overview"><span class="n">00</span>先记住五句话</a>
+    <a href="#map"><span class="n">01</span>全景流水线</a>
+    <a href="#workflow"><span class="n">02</span>一份文件怎么走</a>
+    <div class="nav-group">规则与判断</div>
+    <a href="#folders"><span class="n">03</span>目录地图与权限</a>
+    <a href="#writing"><span class="n">04</span>页面写法与链接</a>
+    <a href="#decisions"><span class="n">05</span>判断候选与反馈</a>
+    <div class="nav-group">成果与工具</div>
+    <a href="#outputs"><span class="n">06</span>输出与归档</a>
+    <a href="#tools"><span class="n">07</span>brief 与 facts</a>
+    <a href="#maintenance"><span class="n">08</span>体检与日常速查</a>
+  </nav>
+  <div class="side-foot"><b>适用：</b>Agent-Ready Obsidian KB v0.1.0<br><b>运行：</b>Windows PowerShell＋Obsidian＋任意能读写文件的 AI<br><b>提示：</b>本页是通用版导读；规则冲突时以现行 <b>AGENTS.md</b> 为准。</div>
+</aside>
+<main class="main"><div class="wrap">
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <span class="kicker"><i></i>知识库规则与流程 · 通用版手册</span>
+      <h1>Agent-Ready Obsidian<br><em>知识库规则与流程</em></h1>
+      <p class="lead">让 AI 不只是“读文件”，而是按同一套规则帮你<strong style="color:#fff">收料、编译、维护当前答案、推动行动、留下证据</strong>。先看全貌，再照做一次，最后按需要查规则。</p>
+      <div class="hero-meta"><span>原始证据只读</span><span>当前答案可更新</span><span>确认后才写入</span><span>离线单文件</span></div>
+      <div class="hero-actions"><a class="btn btn-gold" href="#overview">开始阅读 ↓</a><a class="btn btn-ghost" href="#tools">看工具分工 →</a><a class="btn btn-ghost" href="../README.md">← 回仓库说明</a></div>
+    </div>
+    <div class="memory-stack">
+      <div class="mem m1"><span class="no">01</span><div><b>Raw｜原始证据</b><small>原件只读，只复制不动源文件</small></div></div>
+      <div class="mem m2"><span class="no">02</span><div><b>Wiki｜当前怎么判断</b><small>结论在前，就地改，有来源</small></div></div>
+      <div class="mem m3"><span class="no">03</span><div><b>项目现场｜本周做什么</b><small>只留最重要的 0–3 项行动</small></div></div>
+      <div class="mem m4"><span class="no">04</span><div><b>判断候选｜需要你拍板</b><small>没证据先查证，不凑数</small></div></div>
+      <div class="mem m5"><span class="no">05</span><div><b>Outputs｜发出去的版本</b><small>能直接发才进入，定稿冻结</small></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="overview">
+  <div class="sec-head"><div class="sec-num">00</div><div><h2>先记住五句话</h2><p class="sub">不用先背长规则。下面五句就是整套知识库的设计原则。</p></div></div>
+  <div class="remember">
+    <div class="rem" style="--c:#864104"><div class="n">01</div><b>原始资料只读</b><p>外部入库只复制、校验、保留源文件。Raw 里的原件不改名、不移动、不编辑、不删除。</p></div>
+    <div class="rem" style="--c:#0a625b"><div class="n">02</div><b>Wiki 就地改，不追加</b><p>每个主题回答一个问题。首屏永远是最新当前答案；旧口径进折叠历史，同一事实只维护一处。</p></div>
+    <div class="rem" style="--c:#164f8f"><div class="n">03</div><b>本周只抓重点</b><p>项目现场最多放 0–3 项行动，写清找谁、何时查、拿到什么才算有进展。</p></div>
+    <div class="rem" style="--c:#563096"><div class="n">04</div><b>判断归你</b><p>判断候选只留有依据、有选项、确实需你决定的事。AI 整理，不替你表态。</p></div>
+    <div class="rem" style="--c:#9e2118"><div class="n">05</div><b>先预览，确认才写</b><p>整理材料先只读、出预览；你说「确认写入」才落盘；写完验证、回读，并追加日志。</p></div>
+  </div>
+  <div class="callout info mt24"><b class="title">AI 扮演什么角色？</b> 它是知识库的维护者：整理、编译、索引、追问；不是替你下结论的人，也不是未经确认就改文件的自动写手。你的明确指令优先于默认规则，但任何写入都应有边界和记录。</div>
+</section>
+
+<section class="section" id="map">
+  <div class="sec-head"><div class="sec-num">01</div><div><h2>全景：资料怎样一步步变成行动和成果</h2><p class="sub">每层只做一件事。越靠左越接近原始事实，越靠右越接近对外承诺。</p></div></div>
+  <div class="pipeline-shell"><div class="pipeline-scroll"><div class="pipeline">
+    <div class="pn external"><div class="step"><span>库外输入</span><span class="dot"></span></div><h4>收到材料</h4><p>邮件、聊天、会议、表格、往来文件。</p><span class="mini">原始输入</span></div><div class="pipe-arrow">→</div>
+    <div class="pn raw"><div class="step"><span>01</span><span class="dot"></span></div><h4>Raw 原始库</h4><p>原件原样保存；必要时另配可读的入库文本版。</p><span class="mini">证据，不是结论</span></div><div class="pipe-arrow">→</div>
+    <div class="pn wiki"><div class="step"><span>02</span><span class="dot"></span></div><h4>Wiki 当前认知</h4><p>按问题编译当前结论、依据、缺口与下一步。</p><span class="mini">可继续更新</span></div><div class="pipe-arrow">→</div>
+    <div class="pn proj"><div class="step"><span>03</span><span class="dot"></span></div><h4>项目现场</h4><p>这周最重要的 0–3 项行动与验收依据。</p><span class="mini">行动，不是资料堆</span></div><div class="pipe-arrow">→</div>
+    <div class="pn out"><div class="step"><span>04</span><span class="dot"></span></div><h4>Outputs 对外版本</h4><p>有明确收件人、可直接发出的成稿。</p><span class="mini">定稿冻结</span></div><div class="pipe-arrow">→</div>
+    <div class="pn arch"><div class="step"><span>05</span><span class="dot"></span></div><h4>Archives 历史</h4><p>被替代的旧版与过期页面；进入即只读。</p><span class="mini">只供追溯</span></div>
+  </div></div>
+  <div class="rails"><span class="rail">index 页面清单</span><span class="rail">资料索引 Raw 台账</span><span class="rail">log 只追加</span><span class="rail">三字段元数据</span></div></div>
+  <div class="matrix">
+    <div class="role-card"><div class="role-icon ic-amber">源</div><div><h4>original 原件在哪？</h4><p>去 <strong>Raw</strong> 找原件或入库文本版，在<strong>资料索引</strong>看登记状态。</p></div></div>
+    <div class="role-card"><div class="role-icon ic-teal">答</div><div><h4>现在怎么看？</h4><p>看 <strong>Wiki 主题页</strong>首屏的当前结论、证据日期与下一步。</p></div></div>
+    <div class="role-card"><div class="role-icon ic-blue">行</div><div><h4>这周先做什么？</h4><p>先看 <strong>项目现场 · 本周行动</strong>；行动写清对接人和验收物。</p></div></div>
+    <div class="role-card"><div class="role-icon ic-purple">选</div><div><h4>哪些要我决定？</h4><p>看 <strong>判断候选 · 需要决定</strong>。已办、忽略、已裁定不占决策栏。</p></div></div>
+    <div class="role-card"><div class="role-icon ic-red">存</div><div><h4>当时发出去的版本？</h4><p>看 <strong>04 Outputs</strong> 定稿；旧版去 05。不拿今天 Wiki 冒充过去版本。</p></div></div>
+    <div class="role-card"><div class="role-icon ic-gray">查</div><div><h4>库有哪些页面／改了什么？</h4><p><strong>index</strong> 管页面清单，<strong>log</strong> 看操作流水，<strong>资料索引</strong>管 Raw。</p></div></div>
+  </div>
+</section>
+
+<section class="section" id="workflow">
+  <div class="sec-head"><div class="sec-num">02</div><div><h2>一份新文件怎么走：先预览，后确认，再落盘</h2><p class="sub">假设你刚把一份新的周会纪要放进 Raw，对 AI 说“帮我整理新材料”。下面就是它应该走的路。</p></div></div>
+  <div class="gate-banner">
+    <div class="gate-b"><div class="gi" style="--c:#0a625b">1</div><div><b>只读取数</b><small>brief → 找增量 → 核反馈与到期项</small></div></div>
+    <div class="gate-b"><div class="gi" style="--c:#864104">2</div><div><b>只出五样预览</b><small>不写盘；等你挑错、拍板</small></div></div>
+    <div class="gate-b"><div class="gi" style="--c:#563096">3</div><div><b>确认写入才落盘</b><small>按顺序写 → verify → 回报/记日志</small></div></div>
+  </div>
+  <div class="steps">
+    <div class="step-card"><div class="step-dot">01</div><div class="step-body"><div class="step-top"><h4>你放入原件；AI 先保持只读</h4><span class="tag edit">你主操作</span></div><p>把文件复制到 <code>01 收进来 Raw/</code> 对应目录。若文件还在库外，入库是复制→校验哈希→保留源文件，永不移动源文件。你手放的 md 也算 Raw 原件，AI 不改它。外部二进制文件不进库根。</p></div></div>
+    <div class="step-card"><div class="step-dot">02</div><div class="step-body"><div class="step-top"><h4>AI 开场取数：先对齐当前处境</h4><span class="tag edit">只读</span><span class="tag gray">brief.ps1</span></div><p>新会话先读 <code>AGENTS.md</code>，运行 <code>99 工具/brief.ps1</code>：得到关于我全文、当前主线/项目现场/判断候选的当前段、index、最近日志、精简计数和近期 Raw。检查校对是否过期、承诺节点是否到期；用一句话复述你的处境。跑偏当场纠正再继续。</p></div></div>
+    <div class="step-card"><div class="step-dot">03</div><div class="step-body"><div class="step-top"><h4>AI 找增量：磁盘实数对照资料索引</h4><span class="tag edit">只读</span></div><p>逐份看 Raw 实际文件，对照 <code>资料索引</code> 是否登记、已编译或被修改。不是只看“新增文件名”：旧文件被追加内容也算变化。log 只作辅助。发现缺失原件、未登记、日期冲突等单独记下，不自行圆场。</p></div></div>
+    <div class="step-card"><div class="step-dot">04</div><div class="step-body"><div class="step-top"><h4>AI 研读原文：分清事实、汇报、计划、推断</h4><span class="tag edit">只读</span></div><p>按格式读全文或按节读，图片表格读不出就明说。把原件明确事实、会上自报进度、下一步计划、普通推断、本人裁定分开。<strong>计划不是实绩，会报“已完成”不是已拿到回执。</strong>日期金额口径核对；冲突两说都保留标 ⚠️ 待确认。</p></div></div>
+    <div class="step-card"><div class="step-dot">05</div><div class="step-body"><div class="step-top"><h4>AI 设计落点：同一事实只维护一处</h4><span class="tag edit">只读</span></div><p>按问题找所属主题，优先就地改已有页；列出会受影响的主题、项目现场、督办。普通事实进主题；推断留主题写前提；缺证据转查证；只有真正需要你二选一且有依据、选项、代价的才进「需要决定」，每轮新增 0–3 条。不新建项目、不擅自改长期认知页。</p></div></div>
+    <div class="step-card gate"><div class="step-dot">06</div><div class="step-body"><div class="step-top"><h4>AI 出五样预览；此时磁盘零变化</h4><span class="tag ask">确认闸门</span></div>
+      <div class="five"><div class="fi"><b>01</b><span>读到什么<br>哪些没读全</span></div><div class="fi"><b>02</b><span>建议项目<br>不直接建</span></div><div class="fi"><b>03</b><span>建议 Wiki 页<br>标题＋一句话</span></div><div class="fi"><b>04</b><span>关于我／主线<br>要不要改</span></div><div class="fi"><b>05</b><span>需要你决定<br>0–3 项</span></div></div><p>每条判断带来源；拿不准标 ⚠️；待核事实与真正决策分开列；另告诉哪些本周行动应替换、哪些旧待办不要重复催。预览期间不调用写工具。</p></div></div>
+    <div class="step-card gate"><div class="step-dot">07</div><div class="step-body"><div class="step-top"><h4>你审阅并决定：确认写入是唯一放行开关</h4><span class="tag ask">你的责任</span></div><ul><li><strong>确认写入</strong>：全部照办。可附“部分批准”，明确不改哪些。</li><li><strong>要求修改／未表态</strong>：AI 更新预览重新给你看，仍不写盘、不记日志。</li><li><strong>拒绝／暂停</strong>：本轮结束，磁盘与日志均不变。</li></ul><p>确认后 AI 先列变更清单：新建哪些、改写哪些页及关键前后对照、哪些只是加行；关于我/当前主线必须先给你 diff，绝不静默覆盖。</p></div></div>
+    <div class="step-card ok"><div class="step-dot">08</div><div class="step-body"><div class="step-top"><h4>AI 按固定顺序落盘</h4><span class="tag edit">仅获准范围</span></div>
+      <div class="order-list"><div class="ord" style="--c:#0a625b"><span class="on">① 先</span><b>02 Wiki</b><small>更新当前答案、来源、旧值留痕；判断回写；资料索引登记</small></div><div class="ord" style="--c:#864104"><span class="on">② 如有</span><b>关于我/主线</b><small>仅实质变化、已批 & diff；主线升版</small></div><div class="ord" style="--c:#164f8f"><span class="on">③</span><b>项目现场</b><small>重排本周0–3项、需决定、接下来、输出</small></div><div class="ord" style="--c:#563096"><span class="on">④ 满足才写</span><b>04 Outputs</b><small>有收件人＋可直发；旧版先归05</small></div><div class="ord" style="--c:#405862"><span class="on">⑤ 新页才改</span><b>index</b><small>只登记页面增删改</small></div><div class="ord" style="--c:#405862"><span class="on">⑥ 入口变</span><b>首页</b><small>嵌入行动／入口链接</small></div><div class="ord" style="--c:#9e2118"><span class="on">⑦ 必做</span><b>log 追加</b><small>只追加不改旧；主条≤300字</small></div></div><p style="margin-top:10px">Raw 原件不在此列——永远不动。写入前新页补元数据，已有页实质改后把 <code>更新日期</code> 改当天。</p></div></div>
+    <div class="step-card out"><div class="step-dot">09</div><div class="step-body"><div class="step-top"><h4>验证并回报：PASS 后才算完成</h4><span class="tag purple">verify.ps1 → 回报</span></div><p>把本次改动页传给 <code>verify.ps1 -Files "页面1;页面2"</code>。查五类：表格列数、声明条数、判断编号与原始记录对应且首节≤3、双链存在、被改页更新日期是当天。FAIL 就修复重验；同时回读关键内容，防计划写成实绩。通过后短报：新建/改写/失败、验证结果、待核、原件未动、日志已写。</p></div></div>
+  </div>
+  <div class="callout warn"><b class="title">大原则：不能只凭“看起来写完了”</b> 验证脚本只查形式，业务正确性靠回读证据；定向 PASS 不等于全库体检。拿不准就标待确认，不能伪造来源、不能为了过检改旧日志历史或 Raw 原件。</div>
+</section>
+<section class="section" id="folders">
+  <div class="sec-head"><div class="sec-num">03</div><div><h2>目录地图与修改权限</h2><p class="sub">先认路，再认权限。根目录是知识库；工具与隐藏目录不是内容页。</p></div></div>
+  <div class="grid2">
+    <div class="card"><h4>库根都有什么</h4><ul class="rule-list">
+      <li><code>AGENTS.md</code>：AI 常驻硬约束，先读再干活。</li>
+      <li><code>README.md</code>、<code>首页.md</code>：使用说明与入口；首页嵌入本周行动。</li>
+      <li><code>关于我.md</code>、<code>当前主线.md</code>：长期认知与 30–90 天重点/承诺；改前给 diff。</li>
+      <li><code>00 索引/</code>：index 页面清单、log 操作流水、可选视图与体检报告。</li>
+      <li><code>01 收进来 Raw/</code>：原件与入库文本版，证据源。</li>
+      <li><code>02 Wiki/</code>：主题、人物组织、项目背景、判断候选、资料索引。</li>
+      <li><code>03 Projects 我的项目/</code>：每个项目一页 <code>项目现场.md</code>。</li>
+      <li><code>04 Outputs 输出成果/</code>、<code>05 Archives 历史输出归档/</code>：对外定稿与冻结历史。</li>
+      <li><code>99 提示词库/</code>：开场、整理、确认、体检等执行剧本；<code>99 工具/</code>：脚本、模板、细则、手册。</li>
+    </ul></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>位置</th><th>能怎么动</th></tr></thead><tbody>
+        <tr><td><strong>Raw 原件</strong></td><td><span class="tag lock">只读</span> 不移动、不改名、不编辑、不删除；外部入库只复制、校验、保留源文件。</td></tr>
+        <tr><td><strong>Raw 入库文本版</strong></td><td><span class="tag ask">可改格式</span> AI 转出的 md 只整理层级/列表/表格/附件标注，不改原文；改动记 log。</td></tr>
+        <tr><td><strong>02 Wiki</strong></td><td><span class="tag ask">确认后维护</span> 当前答案在前；每条结论有来源；旧的进折叠历史。</td></tr>
+        <tr><td><strong>03 Projects</strong></td><td><span class="tag ask">可更新</span> 新项目先经主人确认；每周只留 0–3 项行动。</td></tr>
+        <tr><td><strong>04 Outputs</strong></td><td><span class="tag ask">符合判据才进</span> 有收件人＋能直接发；定稿冻结，旧版先归 05。</td></tr>
+        <tr><td><strong>05 Archives</strong></td><td><span class="tag lock">归档只读</span> 进入即冻结；要改就出新版回 02/04。</td></tr>
+        <tr><td><strong>00 索引/log</strong></td><td><span class="tag auto">直接维护</span> 页面增删改更新 index；每次落盘追加 log。</td></tr>
+        <tr><td><strong>关于我/当前主线</strong></td><td><span class="tag ask">改前 diff</span> 只写主人确认的事实与重点。</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="callout warn"><b class="title">二进制不进库根；附件放 _附件</b> 原始 PDF／Word／Excel／图片放对应 Raw 子目录，在资料索引逐份或分组登记。Obsidian 新附件默认落 <code>_附件/</code>；嵌入图片用 Obsidian 语法，图要放在原文对应位置并写图注；截图搜不到，图表数据另补文字表。读不全或在原件里拿不到，就在原位标 <code>⚠️ 未还原</code>，不许静默省略。</div>
+</section>
+
+<section class="section" id="writing">
+  <div class="sec-head"><div class="sec-num">04</div><div><h2>页面怎么写：结论先行，来源可回溯</h2><p class="sub">Wiki 不是原文仓库。把证据编译成能直接回答问题的页面。</p></div></div>
+  <div class="grid2">
+    <div class="skeleton"><div class="sk-h"># 这件事现在的答案是什么？</div><div class="sk-sum"><strong>[!summary] 当前结论</strong><br>一两句给出判断：原文、测算、计划还是本人裁定。</div><p><strong>依据与适用范围</strong>　证据日期、数字口径、版本与限制。</p><p><strong>缺口与下一步</strong>　还缺哪份证据、向谁查、何时复查、什么算有进展。</p><p><strong>依据</strong>　<span class="lnk">[[原件或入库文本版]]</span> · <span class="lnk">[[对应主题页]]</span></p><p><strong>关联</strong>　<span class="lnk">[[另一主题]]</span>　说明为什么相关。</p><p class="small muted" style="margin-top:12px;border-top:1px dashed var(--line);padding-top:8px">下面折叠 <strong>## 资料与沿革</strong>：旧计划、旧口径、更正记录。当前阅读先看首屏背景，不自动展历史。</p></div>
+    <div>
+      <h4>写作五纪律</h4><ul class="rule-list">
+        <li><strong>就地改，不往后追加。</strong> 新证据改首屏；旧值用删除线或下沉折叠留痕；不是整篇会议复制到页尾。</li>
+        <li><strong>同一事实只维护一处。</strong> 在所属主题更新，再同步受影响页；别处只写影响与链接，不整套抄数字。</li>
+        <li><strong>数字必须带口径。</strong> 单位、范围、时间、版本；计划、汇报、事实、推断分开；未拿到凭据不升级业务状态。</li>
+        <li><strong>源链接必须可点开。</strong> 正文直接写 Obsidian 双链；不要用反引号把来源包成死文本。同名文件裸链有歧义时写路径。宁可不连，不可连错。</li>
+        <li><strong>不确定就直说。</strong> 标 ⚠️ 待确认/未还原；不用“大概是”圆场；读不全直接说哪部分没读。</li>
+      </ul>
+      <div class="callout ok"><b class="title">格式速记</b> 一份入库文本版：全文一个 H1、层级不跳级；一段一行不缩进；连排编号拆列表；样式用 Markdown，不用内联 HTML/font/style；表格列数一致；拿不到的图原位标注；原文错别字、跳号不擅自改，只在整理者注列待核。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="decisions">
+  <div class="sec-head"><div class="sec-num">05</div><div><h2>判断候选：只把真正需要你选的事端上桌</h2><p class="sub">固定一页 <code>02 Wiki/判断候选/判断候选.md</code>，不是观点账本，也不是催办清单。</p></div></div>
+  <div class="callout purple"><b class="title">入「需要决定」四道门</b> 有来源和日期 → 有明确选项 → 不同选择会改变下一步 → 确实需要主人决定。能查文件解决的先查；证据不足转查证，不催主人决策。每轮新增需主人选的事项 0–3 条，没有就“本轮无”。</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>遇到什么</th><th>应该去哪里</th><th>怎么记</th></tr></thead><tbody>
+      <tr><td>能查清的事实</td><td>所属主题当前答案</td><td>补来源、日期、适用范围；不要编号。</td></tr>
+      <tr><td>普通推断</td><td>仍留所属主题</td><td>写前提与反证，标明推断，不冒充事实。</td></tr>
+      <tr><td>证据不足／等条件</td><td>查证与观察</td><td>登记缺什么、向谁查、触发条件；不催选择。</td></tr>
+      <tr><td>确实需主人取舍</td><td>需要决定（≤3项）</td><td>编号、依据日期、选项、代价、未表态、下一步；一事一号只增不重排。</td></tr>
+      <tr><td>主人说已办/已完成</td><td>已办反馈</td><td>停止催办；原推断不自动变成认可。</td></tr>
+      <tr><td>主人明确认可/否决/指定口径</td><td>本人裁定</td><td>记原话日期，先回写受影响主题、行动；再归区留痕。</td></tr>
+      <tr><td>主人说忽略/不再提醒</td><td>已忽略</td><td>停止提醒；保留原话，不删除历史。</td></tr>
+    </tbody></table></div>
+  <div class="callout info"><b class="title">原始记录永不丢</b> 每条判断保留首次原始判断、来源、日期，后续反馈在原行补记。引用时正文写“第 N 条”而非 #N（会被当标签）。</div>
+</section>
+
+<section class="section" id="outputs">
+  <div class="sec-head"><div class="sec-num">06</div><div><h2>输出与归档：Wiki 继续改，04 定稿冻结</h2><p class="sub">Wiki 追求现在最准确；Outputs 保存“当时正式是怎么说的”。</p></div></div>
+  <div class="grid2">
+    <div class="card"><h4>送进 04 的两条判据（同时成立）</h4><ul class="rule-list"><li><strong>有明确收件人：</strong>给谁、什么用途、何时交付。</li><li><strong>能直接发出去：</strong>无需再改、不带 ⚠️待核/推断，可直接签发或盖章。</li></ul><p class="small">任一不满足就留 02 Wiki。会议纪要、法规原文、研报摘录、待核判断、整理过程稿不直接进 04。</p></div>
+    <div class="card"><h4>命名、版本与回写</h4><p class="small"><strong>命名：</strong><code>YYYY-MM-DD 用途-对象.md/ext</code>，日期用交付日；禁用“最终版／修订2／(1)／new”。</p><p class="small"><strong>改版：</strong>出新日期版，旧版先移 05 命名 `原名-YYYYMMDD-旧版.ext`。04 只留当前版本；二进制同名配套。</p><p class="small"><strong>回写：</strong>04 变更后到对应项目现场「已形成输出」加一行；新页在 index 登记；写 log 并验证。</p></div>
+  </div>
+  <div class="callout warn"><b class="title">05 归档不是删除</b> 归档候选：被替代的 04 旧版、过期月度页（未闭环先移交）、年度 log、规则旧版、主人确认不用的中间稿或已结束项目页。用 Obsidian 或自动更新双链的方式移动；<code>生命周期: 归档</code>，保留最后内容日期，改 index 与 log。Raw 原件、关于我、当前主线不归档；05 内只读。</div>
+</section>
+
+<section class="section" id="tools">
+  <div class="sec-head"><div class="sec-num">07</div><div><h2>六个工具：尤其分清 brief.ps1 和 facts.ps1</h2><p class="sub">在 DSH 里可直接说“按开场流程开始／整理新材料／收口验证／体检／提交”；也可手动运行脚本或双击对应 .cmd。</p></div></div>
+  <div class="tool-pick">
+    <div class="pick brief"><div class="pick-head"><div class="pk">BRIEF.PS1 · 开工简报</div><h4>只读当前有效段＋精简取数</h4><span class="metaphor">像上班先看的一页“当前情况简报”</span></div><div class="pick-body"><p class="lead-line">回答：我是谁、当前重要什么、本周追什么、最近 Raw 多了什么？</p><div class="io-title">每次新会话／开始整理跑一次</div><ul class="io-list"><li><span class="num">1</span>关于我全文。</li><li><span class="num">2</span>当前主线当前段（到「资料与沿革」前）。</li><li><span class="num">3</span>所有已建项目现场当前段（自动发现，跳过模板）。</li><li><span class="num">4</span>判断候选当前段（到「原始记录」前）。</li><li><span class="num">5</span>全局 index。</li><li><span class="num">6</span>最近 3 条日志主条与明细。</li><li><span class="num">7</span>精简计数、Raw 近 7 天清单、关键文件新鲜度。</li></ul><div class="pick-foot"><b>不写文件；</b>只给信息，到期与否、复述由 AI 读后判断。参数：<code>-Days 14</code>、<code>-LogEntries 5</code>。同日同会话不重复跑。</div></div></div>
+    <div class="pick facts"><div class="pick-head"><div class="pk">FACTS.PS1 · 全库取数</div><h4>一次取全量客观实数与统计线索</h4><span class="metaphor">像月度体检的“化验单”</span></div><div class="pick-body"><p class="lead-line">回答：全库有多少、分布怎样、近 N 天改了什么、哪里有 ⚠️待确认？</p><div class="io-title">仅月度体检／全库统计／主人要数字时跑</div><ul class="io-list"><li>① 库概览：md 总数、全部文件数、Raw 文件数、各顶层目录分布。</li><li>② 可选个人资料目录：各目录计数、收集箱待处理/已处理。</li><li>③ frontmatter 标签分布。</li><li>④ 近 N 天工作区与可选个人目录改动名单。</li><li>⑤ Raw 近 N 天新增/改动清单。</li><li>⑥ index、log、资料索引、首页、AGENTS 最后更新时间与 log 总数。</li><li>⑦ 内容页 ⚠️ 待确认命中数（只统计当前段，不把历史当待办）。</li><li>＋ 汇总行。</li></ul><div class="pick-foot"><b>不改内容页；</b>不加 <code>-Save</code> 不写盘，加了仅把报告存到 <code>00 索引/体检/取数-*.md</code>。日常整理不要 brief 后又跑 facts。</div></div></div>
+  </div>
+  <div class="tool-grid">
+    <div class="tool"><span class="use">写入后收口</span><span class="cmd">verify.ps1</span><span class="mode tag edit">只读</span><b>定向验证</b><p>带 <code>-Files "页面1;页面2"</code> 查表格列数、声明条数、判断编号对应、双链、更新日期当天。FAIL 要修复重验；全库不带参数。</p></div>
+    <div class="tool"><span class="use">月度／结构大改</span><span class="cmd">check.ps1</span><span class="mode tag edit">只读*</span><b>全库体检</b><p>断链、孤立页、Raw 未登记、index 缺页、04 未回写、元数据、日期待办、同步/冲突。先报告，你确认后再修。</p></div>
+    <div class="tool"><span class="use">新页补元数据</span><span class="cmd">meta.ps1</span><span class="mode tag ask">写入</span><b>补三字段</b><p><code>-DryRun</code> 先看；幂等只补缺项，不改已有非空值。已有页实质改后仍需手动改更新日期。</p></div>
+    <div class="tool"><span class="use">可选文本备份</span><span class="cmd">commit.ps1</span><span class="mode tag ask">写 Git</span><b>Git 提交</b><p>需本机 Git 且在库根初始化；可选，不替代验收，不包含未跟踪的系统文件。</p></div>
+  </div>
+  <div class="code-wrap"><pre><code># 日常开工简报（默认近7天/最近3条日志）
+powershell -NoProfile -ExecutionPolicy Bypass -File "99 工具/brief.ps1"
+# 月度体检取数（默认只读；-Save 仅另存报告到 00 索引/体检）
+powershell -NoProfile -ExecutionPolicy Bypass -File "99 工具/facts.ps1"
+# 结构体检
+powershell -NoProfile -ExecutionPolicy Bypass -File "99 工具/check.ps1" -Days 30
+# 一批改动后的定向验证
+powershell -NoProfile -ExecutionPolicy Bypass -File "99 工具/verify.ps1" -Files "02 Wiki/主题/某页.md;03 Projects 我的项目/某项目/项目现场.md"</code></pre></div>
+  <div class="callout info"><b class="title">元数据只认三项</b><code>更新日期: YYYY-MM-DD</code>、<code>页面类型</code>（主题/人物组织/项目背景/判断候选/索引/项目/模板/输出/说明）、<code>生命周期</code>（在用/草稿/归档）。业务进度写正文，不进生命周期。日志主条 <code>- YYYY-MM-DD | 动作 | 涉及 | 备注</code>，≤300字，字段内无竖线；只追加不改旧。</div>
+</section>
+
+<section class="section" id="maintenance">
+  <div class="sec-head"><div class="sec-num">08</div><div><h2>健康检查、常见错误与速查</h2><p class="sub">健康检查是量体温，不是动手术：只检查，先报告；主人确认后才修。</p></div></div>
+  <div class="grid2">
+    <div class="card"><h4>月度体检怎么做</h4><ol style="padding-left:20px;font-size:14px;color:var(--muted);line-height:1.85"><li>每月 1 日或库乱、答非所问时；</li><li>先跑 <code>facts.ps1</code> 取全量实数；</li><li>再跑 <code>check.ps1 -Days 30</code> 查结构；</li><li>判断哪些是真问题、哪些是历史/工具豁免；</li><li>回读：判断是否重复催办、已办/裁定是否回写、跨主题日期金额口径是否一致、04 是否回写、05 是否该归档；</li><li>只给问题清单和建议，不动手改；</li><li>你确认后修指定项，再验证、记日志。</li></ol></div>
+    <div class="card"><h4>常见错误，提前避开</h4><ul class="rule-list"><li><strong>往 Wiki 页尾贴会议原文 / 每次追加新进展。</strong> 应就地改首屏、历史折叠、来源回 Raw。</li><li><strong>把会报“已完成”、计划或口头反馈当实绩。</strong> 看回执、文件、批复、证照、签约件。</li><li><strong>把每条新消息都发判断编号。</strong> 事实进主题；只留真选择≤3项。</li><li><strong>在预览没确认前就写盘。</strong> 未确认只能改预览；磁盘和日志零变化。</li><li><strong>拿今天 Wiki 当历史对外版本。</strong> 查 04；旧版 05。</li><li><strong>用资源管理器归档或改名。</strong> 用 Obsidian，防双链断掉；先同步 index/资料索引。</li></ul></div>
+  </div>
+  <div class="callout ok"><b class="title">常用说法速查</b> 开场：<code>读 AGENTS.md，按开场流程开始。</code>　整理：<code>帮我整理新材料，先只出预览，不要写入。</code>　确认：<code>确认写入</code>　或　<code>确认写入，但“关于我”暂不改。</code>　提问：<code>这个数的口径和来源是什么？先看当前主题，再核原件。</code>　体检：<code>读 99 提示词库/5 健康检查.md，照它执行。</code>　归档：<code>把某页面归档，先列出会影响哪些链接和目录。</code></div>
+  <div class="callout info"><b class="title">本手册与规则源的关系</b> 本 HTML 是帮助你理解的可视化导读，不替代 <code>AGENTS.md</code>、<code>99 工具/说明.md</code>、<code>规则-*.md</code> 和具体提示词。规则变化时以库内最新源文件为准；欢迎据此改造自己的工作流。</div>
+</section>
+<footer class="footer"><div><b>Agent-Ready Obsidian 知识库 · 规则与流程手册（通用版）</b><br>v0.1.0 · 离线单文件 HTML · 无外部字体、脚本或网络依赖</div><div><b>下一步：</b>回到库根读 <code>AGENTS.md</code>，把你的第一份材料先交给 AI 做预览。先理解，再实践；先有证据，再有结论。</div></footer>
+</div></main>
+<button class="back-top" id="backTop" aria-label="返回顶部">↑</button>
+<script>
+(function(){const bar=document.getElementById('readbar'),links=[...document.querySelectorAll('.sidebar nav a')],targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean),top=document.getElementById('backTop');let ticking=false;function update(){ticking=false;const h=document.documentElement,y=window.scrollY||h.scrollTop,max=h.scrollHeight-window.innerHeight;bar.style.width=max>0?(y/max*100)+'%':'0';let cur=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<170)cur=t;}links.forEach(a=>a.classList.toggle('active',cur&&a.getAttribute('href')==='#'+cur.id));top.classList.toggle('show',y>700);}window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true;}},{passive:true});window.addEventListener('resize',update);top.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.querySelectorAll('.code-wrap').forEach(w=>{const b=document.createElement('button');b.type='button';b.className='copy-btn';b.textContent='复制';b.addEventListener('click',async()=>{const t=w.querySelector('code').innerText;try{await navigator.clipboard.writeText(t);}catch(e){}b.textContent='已复制';setTimeout(()=>b.textContent='复制',1500);});w.appendChild(b);});update();})();
+</script>
+</body>
+</html>
